@@ -1,0 +1,44 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "Active",
+      "recentActivity": "Published the updated local setup guide and invited two new maintainers to review it.",
+      "priority": "High",
+      "summary": "Help new contributors make their first change with clear setup steps, friendly starter issues, and a reliable review path."
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Jordan Lee",
+      "status": "At Risk",
+      "recentActivity": "Button and form tokens are ready; the team is resolving contrast feedback before the next release.",
+      "priority": "High",
+      "summary": "Unify shared interface patterns so product teams can build accessible, consistent screens faster."
+    },
+    {
+      "name": "Usage Insights",
+      "owner": "Sam Rivera",
+      "status": "Active",
+      "recentActivity": "The event schema review is complete, and a small dashboard prototype is ready for feedback.",
+      "priority": "Medium",
+      "summary": "Give teams a privacy-conscious view of feature adoption to help them prioritize useful improvements."
+    },
+    {
+      "name": "Documentation Search",
+      "owner": "Avery Chen",
+      "status": "Blocked",
+      "recentActivity": "Indexing work is paused while the team waits for a decision on the shared search API.",
+      "priority": "Medium",
+      "summary": "Make trusted answers easier to find by improving search across guides, references, and release notes."
+    },
+    {
+      "name": "Release Checklist",
+      "owner": "Taylor Brooks",
+      "status": "Complete",
+      "recentActivity": "The checklist has been adopted for the latest release and handed over to maintainers.",
+      "priority": "Low",
+      "summary": "Reduce release-day surprises with a concise, repeatable set of checks contributors can maintain together."
+    }
+  ]
+}

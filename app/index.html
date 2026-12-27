@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="A clear snapshot of project ownership, status, priorities, and recent activity.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div>
+          <h1>Project Pulse</h1>
+          <p>A shared view of what the team is building, who is leading it, and where contributors can help.</p>
+        </div>
+      </header>
+
+      <section aria-label="Team projects">
+        <div id="project-grid" class="project-grid" aria-live="polite" aria-busy="true">
+          <div class="empty-state" role="status">
+            <p>Loading project updates…</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script>
+      (() => {
+        const projectGrid = document.getElementById("project-grid");
+        const requiredFields = ["name", "owner", "status", "recentActivity", "priority"];
+
+        function showState(className, heading, message) {
+          const state = document.createElement("div");
+          state.className = className;
+          state.setAttribute("role", className === "error-state" ? "alert" : "status");
+
+          const title = document.createElement("h2");
+          title.textContent = heading;
+          const description = document.createElement("p");
+          description.textContent = message;
+          state.append(title, description);
+          projectGrid.replaceChildren(state);
+          projectGrid.setAttribute("aria-busy", "false");
+        }
+
+        function fieldText(project, field, projectNumber) {
+          const value = project[field];
+          if (typeof value !== "string" || value.trim() === "") {
+            throw new Error(`Project ${projectNumber} is missing a valid "${field}" value.`);
+          }
+          return value.trim();
+        }
+
+        function makeLabeledParagraph(className, label, value) {
+          const paragraph = document.createElement("p");
+          paragraph.className = className;
+
+          const labelElement = document.createElement("span");
+          labelElement.className = `${className}-label`;
+          labelElement.textContent = label;
+          const valueElement = document.createElement("span");
+          valueElement.textContent = value;
+          paragraph.append(labelElement, valueElement);
+          return paragraph;
+        }
+
+        function createProjectCard(project, projectNumber) {
+          if (!project || typeof project !== "object" || Array.isArray(project)) {
+            throw new Error(`Project ${projectNumber} must be an object.`);
+          }
+
+          const values = Object.fromEntries(
+            requiredFields.map((field) => [field, fieldText(project, field, projectNumber)])
+          );
+          const summary = typeof project.summary === "string" && project.summary.trim()
+            ? project.summary.trim()
+            : "No contributor summary is available yet.";
+
+          const card = document.createElement("article");
+          card.className = "project-card";
+
+          const header = document.createElement("header");
+          header.className = "project-card-header";
+          const title = document.createElement("h2");
+          title.textContent = values.name;
+
+          const status = document.createElement("span");
+          status.className = "status-badge";
+          status.dataset.status = values.status.toLowerCase();
+          status.textContent = values.status;
+          header.append(title, status);
+
+          const owner = makeLabeledParagraph("project-owner", "Owner", values.owner);
+          const summaryElement = document.createElement("p");
+          summaryElement.className = "project-summary";
+          summaryElement.textContent = summary;
+
+          const priority = document.createElement("span");
+          priority.className = "priority-badge";
+          priority.dataset.priority = values.priority.toLowerCase();
+          priority.textContent = `Priority: ${values.priority}`;
+
+          const activity = document.createElement("p");
+          activity.className = "recent-activity";
+          const activityLabel = document.createElement("span");
+          activityLabel.className = "recent-activity-label";
+          activityLabel.textContent = "Recent activity";
+          const activityText = document.createElement("span");
+          activityText.textContent = values.recentActivity;
+          activity.append(activityLabel, activityText);
+
+          card.append(header, owner, summaryElement, priority, activity);
+          return card;
+        }
+
+        async function loadProjects() {
+          try {
+            const response = await fetch("project-data.json", { cache: "no-store" });
+            if (!response.ok) {
+              throw new Error(`Project data could not be loaded (HTTP ${response.status}).`);
+            }
+
+            let data;
+            try {
+              data = await response.json();
+            } catch {
+              throw new Error("Project data is not valid JSON.");
+            }
+
+            if (!data || typeof data !== "object" || !Array.isArray(data.projects)) {
+              throw new Error('Project data must contain a top-level "projects" array.');
+            }
+            if (data.projects.length === 0) {
+              showState("empty-state", "No projects yet", "There are no projects to display. Add a project to project-data.json to get started.");
+              return;
+            }
+
+            const cards = data.projects.map((project, index) => createProjectCard(project, index + 1));
+            projectGrid.replaceChildren(...cards);
+            projectGrid.setAttribute("aria-busy", "false");
+          } catch (error) {
+            showState(
+              "error-state",
+              "Project updates unavailable",
+              error instanceof Error ? error.message : "An unexpected error occurred while loading project data."
+            );
+          }
+        }
+
+        loadProjects();
+      })();
+    </script>
+  </body>
+</html>
