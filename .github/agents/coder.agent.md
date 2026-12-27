@@ -1,7 +1,6 @@
 ---
-name: Coder
+name: coder
 description: Implements code-oriented tasks with clear structure, explicit errors, and testable behavior.
-model: GPT-5.5 (copilot)
 tools: ['read', 'edit', 'search', 'execute', 'web', 'memory', 'todo']
 ---
 
